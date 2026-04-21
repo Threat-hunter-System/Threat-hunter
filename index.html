@@ -950,6 +950,10 @@ footer {
     grid-template-columns: 1fr;
     gap: 6px;
   }
+  
+  .comparison-grid {
+    grid-template-columns: 1fr !important;
+  }
 }
 </style>
 </head>
@@ -967,44 +971,44 @@ footer {
     <li><a href="#demo">Live Demo</a></li>
     <li><a href="#pricing">Pricing</a></li>
   </ul>
-  <a href="mailto:hackersclub29+TH@gmail.com" class="nav-cta">Start Detecting</a>
+  <a href="mailto:hackersclub29+TH@gmail.com" class="nav-cta">See Who's Attacking</a>
 </nav>
 
 <!-- HERO -->
 <section class="hero">
   <div class="status-badge">
     <span class="live-dot"></span>
-    DEPLOYED IN PRODUCTION
+    YOUR SERVERS ARE BEING SCANNED RIGHT NOW
   </div>
   <h1>
-    See Malicious IPs<br>
-    <span class="accent">Before They Breach</span>
+    You're Already<br>
+    <span class="accent">Under Attack</span>
   </h1>
   <p class="hero-sub">
-    Know within minutes when attackers scan your network, probe for vulnerabilities, or launch brute-force attacks. Get instant Discord alerts with full threat context — all running locally on your infrastructure.
+    Attackers are probing your network 24/7 — scanning ports, testing credentials, mapping your infrastructure. Your firewall blocks them, but you're completely blind to who's attacking, what they're looking for, and whether they found anything.
   </p>
   <div class="hero-actions">
     <a href="mailto:hackersclub29+TH@gmail.com" class="btn-primary">
-      Deploy Your Defense — ₹999
+      Show Me Who's Attacking — ₹999
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </a>
     <a href="#demo" class="btn-secondary">
-      See a Real Alert
+      See What You're Missing
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 3v10M8 13l-4-4M8 13l4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </a>
   </div>
   <div class="hero-stat">
     <div class="stat-item">
-      <div class="stat-value">&lt;2min</div>
-      <div class="stat-label">Time to First Alert</div>
+      <div class="stat-value">50+</div>
+      <div class="stat-label">Scans Per Week (Average)</div>
     </div>
     <div class="stat-item">
-      <div class="stat-value">100%</div>
-      <div class="stat-label">On-Premises</div>
+      <div class="stat-value">0</div>
+      <div class="stat-label">You Currently See</div>
     </div>
     <div class="stat-item">
-      <div class="stat-value">Zero</div>
-      <div class="stat-label">Monthly Fees</div>
+      <div class="stat-value">2min</div>
+      <div class="stat-label">To First Real Alert</div>
     </div>
   </div>
 </section>
@@ -1012,78 +1016,149 @@ footer {
 <!-- PROBLEM SECTION -->
 <section style="background: rgba(12,16,32,0.4); border-top: 1px solid var(--border);">
   <div class="container fade-in">
-    <div class="section-tag">// THE PROBLEM</div>
-    <h2 class="section-title">Most Teams Don't Know<br>They're Under Attack</h2>
-    <p class="section-desc">By the time you discover an intrusion, the damage is done. Attackers probe silently, scanning ports, testing credentials, searching for vulnerabilities — and most infrastructure has zero visibility into this.</p>
+    <div class="section-tag">// THE BLIND SPOT</div>
+    <h2 class="section-title">Your Firewall Blocks Them.<br>But You Never See Them.</h2>
+    <p class="section-desc">Right now, botnets are scanning your infrastructure. Automated tools are testing your login pages. Threat actors are mapping your network topology. Your firewall silently blocks these attempts — and you remain completely unaware it's happening.</p>
     <div class="problem-grid">
       <div class="problem-card">
-        <span class="problem-icon">🔍</span>
-        <h3>No Real-Time Detection</h3>
-        <p>Traditional tools analyze logs hours or days later. By then, attackers have already moved laterally or exfiltrated data.</p>
+        <span class="problem-icon">👁️</span>
+        <h3>You're Operating Blind</h3>
+        <p>Last week, your servers were probably scanned 50+ times. You have no idea who attacked, what they probed, or if they found an opening you don't know about yet.</p>
       </div>
       <div class="problem-card">
-        <span class="problem-icon">🌫️</span>
-        <h3>Blind to IP Reputation</h3>
-        <p>Your firewall blocks known threats, but what about the IPs flagged yesterday? Real threat intelligence requires constant updates.</p>
+        <span class="problem-icon">🎯</span>
+        <h3>Attackers Are Learning</h3>
+        <p>Every scan teaches them about your infrastructure. They map your services, identify your stack, find your weak points — all while you see nothing.</p>
       </div>
       <div class="problem-card">
-        <span class="problem-icon">💸</span>
-        <h3>Enterprise Tools Cost $$$</h3>
-        <p>SIEM platforms and managed services charge thousands monthly — out of reach for startups, dev teams, and small companies.</p>
+        <span class="problem-icon">⏰</span>
+        <h3>You Find Out Too Late</h3>
+        <p>Breach notifications arrive weeks after attackers got in. By then, lateral movement happened, data exfiltrated, backdoors installed.</p>
       </div>
     </div>
   </div>
 </section>
 
-<!-- WHAT IT DETECTS -->
-<section id="detects">
+<!-- FIREWALL VS THREAT HUNTER -->
+<section>
   <div class="container fade-in">
-    <div class="section-tag">// REAL THREATS</div>
-    <h2 class="section-title">What Threat Hunter<br>Actually Detects</h2>
-    <p class="section-desc">Not theoretical attacks. Real malicious activity happening on the internet right now — scanning, probing, credential stuffing, botnet traffic, and more.</p>
+    <div class="section-tag">// THE DIFFERENCE</div>
+    <h2 class="section-title">Firewalls Lock the Door.<br>Threat Hunter Shows You Who Tried It.</h2>
+    <p class="section-desc">Your firewall is essential — but it's blind. It blocks traffic based on rules, but gives you zero insight into who's attacking, why they're attacking, or what they're looking for.</p>
+    
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 54px;" class="comparison-grid">
+      <div style="background: rgba(255,51,102,0.03); border: 1px solid rgba(255,51,102,0.2); border-radius: 14px; padding: 40px;">
+        <div style="font-size: 48px; margin-bottom: 20px;">🚪</div>
+        <h3 style="font-family: 'Syne', sans-serif; font-weight: 700; font-size: 24px; color: #fff; margin-bottom: 16px; letter-spacing: -0.5px;">Your Firewall</h3>
+        <p style="color: var(--muted); font-size: 15px; line-height: 1.7; margin-bottom: 24px;">Blocks unwanted traffic. Essential security. But completely silent.</p>
+        <ul style="list-style: none; margin: 0; padding: 0;">
+          <li style="color: var(--muted); font-size: 14px; margin-bottom: 12px; padding-left: 24px; position: relative;">
+            <span style="position: absolute; left: 0; color: var(--red);">✗</span>
+            No visibility into who attacked
+          </li>
+          <li style="color: var(--muted); font-size: 14px; margin-bottom: 12px; padding-left: 24px; position: relative;">
+            <span style="position: absolute; left: 0; color: var(--red);">✗</span>
+            No context on threat type
+          </li>
+          <li style="color: var(--muted); font-size: 14px; margin-bottom: 12px; padding-left: 24px; position: relative;">
+            <span style="position: absolute; left: 0; color: var(--red);">✗</span>
+            No alerts when attacks happen
+          </li>
+          <li style="color: var(--muted); font-size: 14px; margin-bottom: 12px; padding-left: 24px; position: relative;">
+            <span style="position: absolute; left: 0; color: var(--red);">✗</span>
+            No threat intelligence data
+          </li>
+        </ul>
+      </div>
+      
+      <div style="background: linear-gradient(135deg, rgba(0,255,200,0.06), rgba(0,212,255,0.03)); border: 1px solid var(--green); border-radius: 14px; padding: 40px; box-shadow: 0 0 60px rgba(0,255,200,0.15);">
+        <div style="font-size: 48px; margin-bottom: 20px;">📹</div>
+        <h3 style="font-family: 'Syne', sans-serif; font-weight: 700; font-size: 24px; color: var(--green); margin-bottom: 16px; letter-spacing: -0.5px;">Threat Hunter</h3>
+        <p style="color: var(--text); font-size: 15px; line-height: 1.7; margin-bottom: 24px;">Shows you every attacker interaction in real-time with full intelligence.</p>
+        <ul style="list-style: none; margin: 0; padding: 0;">
+          <li style="color: var(--text); font-size: 14px; margin-bottom: 12px; padding-left: 24px; position: relative;">
+            <span style="position: absolute; left: 0; color: var(--green); font-weight: 700;">✓</span>
+            See exact IPs attacking your network
+          </li>
+          <li style="color: var(--text); font-size: 14px; margin-bottom: 12px; padding-left: 24px; position: relative;">
+            <span style="position: absolute; left: 0; color: var(--green); font-weight: 700;">✓</span>
+            Know what they're scanning for
+          </li>
+          <li style="color: var(--text); font-size: 14px; margin-bottom: 12px; padding-left: 24px; position: relative;">
+            <span style="position: absolute; left: 0; color: var(--green); font-weight: 700;">✓</span>
+            Instant alerts with threat scores
+          </li>
+          <li style="color: var(--text); font-size: 14px; margin-bottom: 12px; padding-left: 24px; position: relative;">
+            <span style="position: absolute; left: 0; color: var(--green); font-weight: 700;">✓</span>
+            Real-time intel from AbuseIPDB + IPinfo
+          </li>
+        </ul>
+      </div>
+    </div>
+    
+    <div style="text-align: center; margin-top: 48px; padding: 32px; background: rgba(0,255,200,0.03); border: 1px solid rgba(0,255,200,0.15); border-radius: 12px;">
+      <p style="color: var(--text); font-size: 17px; font-weight: 600; line-height: 1.7;">
+        <span style="color: var(--green);">Think of it this way:</span> Your firewall is a locked door. Threat Hunter is the security camera showing you everyone who tried the handle — with their face, where they came from, and whether they're a known criminal.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- WHAT YOU'RE MISSING -->
+<section id="detects" style="background: rgba(12,16,32,0.4); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+  <div class="container fade-in">
+    <div class="section-tag">// WHAT YOU'RE MISSING</div>
+    <h2 class="section-title">These Attacks Are Happening<br>To Your Network Right Now</h2>
+    <p class="section-desc">These aren't hypothetical threats. These are real attack patterns happening on the internet every minute — and they're hitting your infrastructure whether you know it or not.</p>
     <div class="detect-grid">
       <div class="detect-item">
         <span class="detect-icon">🎯</span>
         <div class="detect-content">
           <h4>Port Scanning</h4>
-          <p>Attackers mapping your network to find open services and vulnerabilities</p>
+          <p>Automated tools systematically probing every port to find open services, outdated software, or misconfigurations</p>
         </div>
       </div>
       <div class="detect-item">
         <span class="detect-icon">🔐</span>
         <div class="detect-content">
-          <h4>Brute Force Attempts</h4>
-          <p>Automated login attempts trying thousands of credential combinations</p>
+          <h4>Brute Force Login Attempts</h4>
+          <p>Bots trying thousands of username/password combinations against your admin panels, SSH, and APIs</p>
         </div>
       </div>
       <div class="detect-item">
         <span class="detect-icon">🤖</span>
         <div class="detect-content">
-          <h4>Botnet Activity</h4>
-          <p>Infected machines participating in DDoS attacks or spam campaigns</p>
+          <h4>Botnet Reconnaissance</h4>
+          <p>Infected machines mapping your network topology before launching coordinated attacks</p>
         </div>
       </div>
       <div class="detect-item">
         <span class="detect-icon">🕵️</span>
         <div class="detect-content">
-          <h4>Tor Exit Nodes</h4>
-          <p>Anonymous network connections often used to hide malicious traffic</p>
-        </div>
-      </div>
-      <div class="detect-item">
-        <span class="detect-icon">🌐</span>
-        <div class="detect-content">
-          <h4>VPN Abuse</h4>
-          <p>Malicious IPs hiding behind VPN services to evade detection</p>
+          <h4>Anonymous Attack Infrastructure</h4>
+          <p>Threat actors hiding behind Tor exit nodes and VPNs to probe your defenses</p>
         </div>
       </div>
       <div class="detect-item">
         <span class="detect-icon">📡</span>
         <div class="detect-content">
           <h4>Credential Stuffing</h4>
-          <p>Automated attacks using stolen username/password pairs from breaches</p>
+          <p>Testing stolen credentials from data breaches against your login endpoints</p>
         </div>
       </div>
+      <div class="detect-item">
+        <span class="detect-icon">🔍</span>
+        <div class="detect-content">
+          <h4>Vulnerability Scanning</h4>
+          <p>Automated scanners looking for known CVEs, outdated libraries, and exploitable endpoints</p>
+        </div>
+      </div>
+    </div>
+    
+    <div style="text-align: center; margin-top: 48px; padding: 40px; background: rgba(255,51,102,0.05); border: 1px solid rgba(255,51,102,0.2); border-radius: 14px;">
+      <p style="color: var(--text); font-size: 19px; font-weight: 600; line-height: 1.8; max-width: 800px; margin: 0 auto;">
+        Without Threat Hunter, these attacks are <span style="color: var(--red);">invisible to you</span>. Your firewall blocks some. But you never see who attacked, how persistent they were, or if they're coming back with different techniques.
+      </p>
     </div>
   </div>
 </section>
@@ -1176,65 +1251,70 @@ footer {
 <!-- DEMO -->
 <section id="demo" style="background: rgba(12,16,32,0.4); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
   <div class="container fade-in">
-    <div class="section-tag">// LIVE DETECTION</div>
-    <h2 class="section-title">What a Real Alert<br>Looks Like</h2>
+    <div class="section-tag">// TURN ON THE LIGHTS</div>
+    <h2 class="section-title">See Every Attacker<br>In Real-Time</h2>
+    <p class="section-desc">This is what you're missing right now. Real attacker IPs with full intelligence — who they are, where they're from, what they've done before, and what you should do about it.</p>
     <div class="demo-section">
       <div class="demo-layout">
         <!-- ALERT CARD -->
         <div>
           <div class="alert-card">
             <div class="alert-header">
-              <span class="alert-badge">🚨 ALERT</span>
-              <span class="alert-title">HIGH RISK IP DETECTED</span>
+              <span class="alert-badge">🚨 LIVE DETECTION</span>
+              <span class="alert-title">ATTACKER IDENTIFIED</span>
             </div>
             <div class="alert-fields">
               <div class="alert-field">
-                <span class="field-label">IP ADDRESS</span>
+                <span class="field-label">ATTACKER IP</span>
                 <span class="field-value" style="font-family: 'Syne Mono', monospace; font-size: 13px;">185.220.101.47</span>
               </div>
               <div class="alert-field">
-                <span class="field-label">COUNTRY</span>
+                <span class="field-label">ORIGIN</span>
                 <span class="field-value">🇷🇺 Russia (RU)</span>
               </div>
               <div class="alert-field">
-                <span class="field-label">ISP / ASN</span>
-                <span class="field-value">AS51396 · Tor Network</span>
+                <span class="field-label">INFRASTRUCTURE</span>
+                <span class="field-value">AS51396 · Tor Exit Node</span>
               </div>
               <div class="alert-field">
-                <span class="field-label">ABUSE SCORE</span>
+                <span class="field-label">THREAT SCORE</span>
                 <div>
-                  <span class="field-value danger">94% — CRITICAL</span>
+                  <span class="field-value danger">94% — CRITICAL THREAT</span>
                   <div class="score-bar">
                     <div class="score-track"><div class="score-fill"></div></div>
                   </div>
                 </div>
               </div>
               <div class="alert-field">
-                <span class="field-label">THREAT TYPE</span>
-                <span class="field-value warn">Port Scanning · Brute Force</span>
+                <span class="field-label">KNOWN ACTIVITY</span>
+                <span class="field-value warn">Port Scanning · Brute Force · VPN Abuse</span>
+              </div>
+              <div class="alert-field">
+                <span class="field-label">ATTACK PATTERN</span>
+                <span class="field-value">Systematic port scan across 22, 80, 443, 8080</span>
               </div>
             </div>
-            <p style="font-size: 12px; color: var(--muted); margin-bottom: 14px;">Recommended Actions:</p>
+            <p style="font-size: 12px; color: var(--muted); margin-bottom: 14px;">What This Means:</p>
             <ul class="actions-list">
-              <li>Block IP at firewall level immediately</li>
-              <li>Review all recent connections from this IP</li>
-              <li>Check for lateral movement in logs</li>
+              <li>Known malicious actor using anonymous infrastructure</li>
+              <li>Currently probing for SSH access and web vulnerabilities</li>
+              <li>Block immediately and monitor for similar patterns</li>
             </ul>
           </div>
         </div>
 
         <!-- EXPLANATION -->
         <div class="demo-text">
-          <h3>Full Context. Zero Noise.</h3>
-          <p>Every alert includes IP reputation, geolocation, ISP data, abuse type classification, and AI-generated recommendations explaining exactly why this IP is dangerous and what you should do.</p>
-          <p>The scoring engine filters low-risk IPs automatically, so your team only sees threats that matter — no false-positive fatigue, no log diving.</p>
+          <h3>This Is Intelligence, Not Just Blocking</h3>
+          <p>Your firewall might have blocked this IP. But without Threat Hunter, you'd never know a Tor exit node from Russia with a 94% abuse score just systematically scanned your entire infrastructure looking for SSH access.</p>
+          <p><strong>You get the full story:</strong> Where they're from, what infrastructure they're using, their abuse history, what they're currently doing to YOUR network, and exactly what action to take.</p>
+          <p style="color: var(--green); font-weight: 600; margin-top: 24px;">This isn't log analysis from yesterday. This is happening <em>right now</em> — and you're seeing it within 2 minutes.</p>
           <div class="tag-row">
-            <span class="tag">Real-Time Detection</span>
-            <span class="tag">AbuseIPDB</span>
-            <span class="tag">IPinfo</span>
-            <span class="tag">AI Context</span>
-            <span class="tag">Discord Webhook</span>
-            <span class="tag">On-Prem</span>
+            <span class="tag">Real-Time Visibility</span>
+            <span class="tag">Threat Intelligence</span>
+            <span class="tag">Attacker Behavior</span>
+            <span class="tag">Instant Context</span>
+            <span class="tag">100% On-Prem</span>
           </div>
         </div>
       </div>
@@ -1325,12 +1405,12 @@ footer {
   <div class="cta-box fade-in">
     <div class="status-badge" style="margin: 0 auto 28px;">
       <span class="live-dot"></span>
-      READY TO DEPLOY
+      ATTACKS HAPPENING NOW
     </div>
-    <h2>Stop Waiting for Breaches<br>to Find You</h2>
-    <p>Deploy Threat Hunter today. Start seeing malicious activity within minutes, not months. Your network deserves real-time threat intelligence.</p>
+    <h2>Every Minute Blind Is a Minute<br>Attackers Learn More</h2>
+    <p>Right now, as you read this, your infrastructure is being probed. Scanned. Tested. Your firewall is blocking some of it — but you're seeing none of it. Deploy Threat Hunter today and finally see who's attacking you.</p>
     <a href="mailto:hackersclub29+TH@gmail.com" class="btn-primary" style="margin-bottom: 24px; display: inline-flex;">
-      Deploy Your First Layer of Defense — ₹999
+      Show Me My Attackers — ₹999
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </a>
     <br>
