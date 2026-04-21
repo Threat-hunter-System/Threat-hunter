@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Threat Hunter — Autonomous Network Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne+Mono&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #060810;
+  --surface: #0c1020;
+  --surface2: #111827;
+  --border: rgba(0,255,200,0.12);
+  --border-hot: rgba(0,255,200,0.35);
+  --green: #00ffc8;
+  --green-dim: #00c896;
+  --red: #ff3366;
+  --amber: #ffaa00;
+  --text: #e2e8f4;
+  --muted: #6b7a99;
+  --card-bg: rgba(12,16,32,0.85);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Space Grotesk', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+/* NOISE OVERLAY */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* GRID BG */
+.grid-bg {
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0,255,200,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,200,0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* NAV */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 60px;
+  background: rgba(6,8,16,0.8);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 20px;
+  color: var(--green);
+  letter-spacing: -0.5px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav-logo .dot {
+  width: 8px;
+  height: 8px;
+  background: var(--green);
+  border-radius: 50%;
+  animation: pulse 2s ease infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 0 rgba(0,255,200,0.4); }
+  50% { opacity: 0.8; transform: scale(1.2); box-shadow: 0 0 0 6px rgba(0,255,200,0); }
+}
+
+.nav-links {
+  display: flex;
+  gap: 32px;
+  list-style: none;
+}
+
+.nav-links a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+  transition: color 0.2s;
+}
+
+.nav-links a:hover { color: var(--text); }
+
+.nav-cta {
+  padding: 9px 20px;
+  background: var(--green);
+  color: #060810;
+  font-weight: 700;
+  font-size: 13px;
+  border-radius: 6px;
+  text-decoration: none;
+  letter-spacing: 0.3px;
+  transition: opacity 0.2s, transform 0.15s;
+}
+
+.nav-cta:hover { opacity: 0.9; transform: translateY(-1px); }
+
+/* HERO */
+.hero {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 120px 24px 80px;
+  text-align: center;
+  overflow: hidden;
+}
+
+/* RADIAL GLOW */
+.hero::after {
+  content: '';
+  position: absolute;
+  top: 30%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 700px;
+  height: 700px;
+  background: radial-gradient(ellipse, rgba(0,255,200,0.07) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(0,255,200,0.08);
+  border: 1px solid rgba(0,255,200,0.25);
+  padding: 6px 16px;
+  border-radius: 100px;
+  font-size: 12px;
+  font-family: 'Syne Mono', monospace;
+  color: var(--green);
+  margin-bottom: 32px;
+  letter-spacing: 0.5px;
+}
+
+.status-badge .live-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--green);
+  border-radius: 50%;
+  animation: pulse 1.5s ease infinite;
+}
+
+h1 {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: clamp(38px, 6vw, 74px);
+  line-height: 1.05;
+  letter-spacing: -2px;
+  max-width: 900px;
+  color: #fff;
+}
+
+h1 .accent {
+  background: linear-gradient(90deg, var(--green), #00d4ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-sub {
+  margin-top: 24px;
+  color: var(--muted);
+  font-size: 18px;
+  max-width: 600px;
+  line-height: 1.7;
+}
+
+.hero-actions {
+  margin-top: 44px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 15px 30px;
+  background: var(--green);
+  color: #060810;
+  font-weight: 700;
+  font-size: 15px;
+  border-radius: 8px;
+  text-decoration: none;
+  transition: transform 0.15s, box-shadow 0.2s;
+  box-shadow: 0 0 30px rgba(0,255,200,0.25);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 50px rgba(0,255,200,0.4);
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 28px;
+  border: 1px solid var(--border-hot);
+  color: var(--green);
+  font-weight: 600;
+  font-size: 15px;
+  border-radius: 8px;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+
+.btn-secondary:hover { background: rgba(0,255,200,0.06); }
+
+.price-tag {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 16px;
+}
+
+.price-tag span { color: var(--green); font-weight: 600; }
+
+/* STATS BAR */
+.stats-bar {
+  position: relative;
+  z-index: 1;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: rgba(12,16,32,0.6);
+  display: flex;
+  justify-content: center;
+  gap: 0;
+}
+
+.stat-item {
+  padding: 28px 60px;
+  border-right: 1px solid var(--border);
+  text-align: center;
+}
+
+.stat-item:last-child { border-right: none; }
+
+.stat-num {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 32px;
+  color: var(--green);
+}
+
+.stat-label {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 4px;
+  letter-spacing: 0.5px;
+}
+
+/* SECTIONS */
+section {
+  position: relative;
+  z-index: 1;
+  padding: 100px 24px;
+}
+
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.section-tag {
+  font-family: 'Syne Mono', monospace;
+  font-size: 11px;
+  color: var(--green);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+.section-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: clamp(28px, 4vw, 48px);
+  line-height: 1.1;
+  letter-spacing: -1.5px;
+  color: #fff;
+  margin-bottom: 16px;
+}
+
+.section-desc {
+  color: var(--muted);
+  font-size: 17px;
+  max-width: 560px;
+  line-height: 1.7;
+}
+
+/* PROBLEM */
+.problem-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  margin-top: 60px;
+}
+
+.problem-card {
+  background: var(--surface);
+  padding: 36px 32px;
+}
+
+.problem-icon {
+  font-size: 28px;
+  margin-bottom: 16px;
+}
+
+.problem-card h3 {
+  font-size: 17px;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 10px;
+}
+
+.problem-card p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* FEATURES */
+.features-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  align-items: center;
+  margin-top: 60px;
+}
+
+.features-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.feature-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.2s;
+  border: 1px solid transparent;
+}
+
+.feature-item:hover, .feature-item.active {
+  background: rgba(0,255,200,0.04);
+  border-color: var(--border);
+}
+
+.feature-item.active .feature-num {
+  background: var(--green);
+  color: #060810;
+}
+
+.feature-num {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--surface2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Syne Mono', monospace;
+  font-size: 12px;
+  color: var(--green);
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+
+.feature-content h4 {
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 4px;
+}
+
+.feature-content p {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* TERMINAL */
+.terminal-window {
+  background: #080c18;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.5), 0 0 40px rgba(0,255,200,0.06);
+}
+
+.terminal-bar {
+  background: #0f1426;
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.terminal-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.terminal-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.terminal-dot.red { background: #ff5f57; }
+.terminal-dot.yellow { background: #febc2e; }
+.terminal-dot.green { background: #28c840; }
+
+.terminal-title {
+  font-family: 'Syne Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  margin-left: 8px;
+}
+
+.terminal-body {
+  padding: 24px;
+  font-family: 'Syne Mono', monospace;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.t-green { color: var(--green); }
+.t-red { color: var(--red); }
+.t-amber { color: var(--amber); }
+.t-muted { color: var(--muted); }
+.t-white { color: #fff; }
+.t-blink { animation: blink 1s step-end infinite; }
+
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+.t-line { display: block; }
+
+/* HOW IT WORKS */
+.how-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  margin-top: 60px;
+  position: relative;
+}
+
+.step-card {
+  background: var(--surface);
+  padding: 36px 28px;
+  position: relative;
+}
+
+.step-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 48px;
+  font-weight: 800;
+  color: rgba(0,255,200,0.1);
+  line-height: 1;
+  margin-bottom: 16px;
+}
+
+.step-icon {
+  width: 44px;
+  height: 44px;
+  background: rgba(0,255,200,0.08);
+  border: 1px solid rgba(0,255,200,0.2);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  margin-bottom: 16px;
+}
+
+.step-card h3 {
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 10px;
+}
+
+.step-card p {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.step-arrow {
+  position: absolute;
+  right: -14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  background: var(--surface);
+  border: 1px solid var(--border-hot);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: var(--green);
+  z-index: 2;
+}
+
+/* ALERT DEMO */
+.demo-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 60px;
+  margin-top: 60px;
+  position: relative;
+  overflow: hidden;
+}
+
+.demo-section::before {
+  content: '';
+  position: absolute;
+  top: -60px;
+  right: -60px;
+  width: 200px;
+  height: 200px;
+  background: radial-gradient(circle, rgba(255,51,102,0.08) 0%, transparent 70%);
+}
+
+.demo-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  align-items: center;
+}
+
+.alert-card {
+  background: rgba(255,51,102,0.05);
+  border: 1px solid rgba(255,51,102,0.3);
+  border-radius: 12px;
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+}
+
+.alert-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 4px;
+  height: 100%;
+  background: var(--red);
+}
+
+.alert-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.alert-badge {
+  background: var(--red);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 4px;
+  letter-spacing: 1px;
+  font-family: 'Syne Mono', monospace;
+}
+
+.alert-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--red);
+}
+
+.alert-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.alert-field {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  background: rgba(0,0,0,0.3);
+  border-radius: 8px;
+}
+
+.field-label {
+  font-family: 'Syne Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.5px;
+}
+
+.field-value {
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+}
+
+.field-value.danger { color: var(--red); }
+.field-value.warn { color: var(--amber); }
+
+.score-bar {
+  margin-top: 6px;
+}
+
+.score-track {
+  height: 4px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.score-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--amber), var(--red));
+  border-radius: 4px;
+  width: 94%;
+  animation: fillBar 1.5s ease forwards;
+}
+
+@keyframes fillBar {
+  from { width: 0; }
+  to { width: 94%; }
+}
+
+.actions-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.actions-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--text);
+}
+
+.actions-list li::before {
+  content: '→';
+  color: var(--green);
+  font-weight: 700;
+}
+
+.demo-text h3 {
+  font-family: 'Syne', sans-serif;
+  font-size: 26px;
+  font-weight: 800;
+  color: #fff;
+  line-height: 1.2;
+  margin-bottom: 16px;
+  letter-spacing: -0.8px;
+}
+
+.demo-text p {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.7;
+  margin-bottom: 20px;
+}
+
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tag {
+  font-family: 'Syne Mono', monospace;
+  font-size: 11px;
+  padding: 5px 12px;
+  border-radius: 100px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  letter-spacing: 0.3px;
+}
+
+/* PRICING */
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-top: 60px;
+}
+
+.pricing-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 36px 30px;
+  position: relative;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.pricing-card:hover {
+  border-color: var(--border-hot);
+  transform: translateY(-4px);
+}
+
+.pricing-card.featured {
+  border-color: var(--green);
+  background: rgba(0,255,200,0.03);
+}
+
+.pricing-card.featured::before {
+  content: 'MOST POPULAR';
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--green);
+  color: #060810;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 4px 14px;
+  border-radius: 100px;
+  letter-spacing: 1px;
+  font-family: 'Syne Mono', monospace;
+  white-space: nowrap;
+}
+
+.plan-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  font-family: 'Syne Mono', monospace;
+}
+
+.plan-price {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 42px;
+  color: #fff;
+  letter-spacing: -2px;
+  line-height: 1;
+}
+
+.plan-price span {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: 0;
+}
+
+.plan-desc {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 14px 0 28px;
+  line-height: 1.5;
+}
+
+.plan-features {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+.plan-features li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.check {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: rgba(0,255,200,0.12);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  color: var(--green);
+  flex-shrink: 0;
+}
+
+.plan-btn {
+  display: block;
+  text-align: center;
+  padding: 13px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: none;
+  transition: all 0.2s;
+}
+
+.plan-btn.outline {
+  border: 1px solid var(--border-hot);
+  color: var(--green);
+}
+
+.plan-btn.outline:hover {
+  background: rgba(0,255,200,0.06);
+}
+
+.plan-btn.solid {
+  background: var(--green);
+  color: #060810;
+}
+
+.plan-btn.solid:hover {
+  opacity: 0.9;
+}
+
+/* FAQ / TRUST */
+.trust-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-top: 60px;
+}
+
+.trust-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 28px;
+}
+
+.trust-card h4 {
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 10px;
+}
+
+.trust-card p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* CTA */
+.cta-section {
+  text-align: center;
+  padding: 100px 24px 120px;
+  position: relative;
+  z-index: 1;
+}
+
+.cta-box {
+  max-width: 700px;
+  margin: 0 auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 70px 60px;
+  position: relative;
+  overflow: hidden;
+}
+
+.cta-box::before {
+  content: '';
+  position: absolute;
+  bottom: -80px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 400px;
+  height: 200px;
+  background: radial-gradient(ellipse, rgba(0,255,200,0.12) 0%, transparent 70%);
+}
+
+.cta-box h2 {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 36px;
+  color: #fff;
+  letter-spacing: -1.5px;
+  margin-bottom: 16px;
+}
+
+.cta-box p {
+  color: var(--muted);
+  margin-bottom: 36px;
+  font-size: 16px;
+}
+
+.contact-link {
+  font-family: 'Syne Mono', monospace;
+  font-size: 14px;
+  color: var(--green);
+  text-decoration: none;
+  border-bottom: 1px dashed rgba(0,255,200,0.4);
+  padding-bottom: 2px;
+}
+
+/* FOOTER */
+footer {
+  position: relative;
+  z-index: 1;
+  border-top: 1px solid var(--border);
+  padding: 28px 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.footer-logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--green);
+}
+
+.footer-copy {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ANIMATIONS */
+.fade-in {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.fade-in.visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: rgba(0,255,200,0.2); border-radius: 4px; }
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  nav { padding: 16px 24px; }
+  .nav-links { display: none; }
+  .stat-item { padding: 22px 30px; }
+  .stats-bar { flex-wrap: wrap; }
+  .problem-grid, .how-steps { grid-template-columns: 1fr; }
+  .features-layout, .demo-layout, .pricing-grid, .trust-grid { grid-template-columns: 1fr; }
+  .cta-box { padding: 40px 28px; }
+  footer { flex-direction: column; gap: 12px; text-align: center; padding: 28px 24px; }
+  .step-arrow { display: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <div class="dot"></div>
+    THREAT HUNTER
+  </div>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#demo">Demo</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+  </ul>
+  <a href="mailto:hackersclub29+TH@gmail.com" class="nav-cta">Deploy Now — ₹999</a>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="status-badge">
+    <span class="live-dot"></span>
+    LIVE THREAT MONITORING · ABUSEIPDB POWERED
+  </div>
+  <h1>Stop Threats <span class="accent">Before They<br>Stop You</span></h1>
+  <p class="hero-sub">Real-time detection of malicious IPs the moment they touch your network — with threat intelligence, AI-assisted context, and instant Discord alerts. Runs 100% on-prem.</p>
+  <div class="hero-actions">
+    <a href="mailto:hackersclub29+TH@gmail.com" class="btn-primary">
+      Deploy In Your Network
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+    <a href="#demo" class="btn-secondary">
+      See Live Demo
+    </a>
+  </div>
+  <p class="price-tag">Starting at <span>₹999</span> · One-time setup · No subscriptions required</p>
+</div>
+
+<!-- STATS BAR -->
+<div class="stats-bar">
+  <div class="stat-item">
+    <div class="stat-num">94%</div>
+    <div class="stat-label">Abuse Confidence Detected</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">&lt;1s</div>
+    <div class="stat-label">Alert Response Time</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">100%</div>
+    <div class="stat-label">On-Premise — No Data Leaves</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">24/7</div>
+    <div class="stat-label">Autonomous Monitoring</div>
+  </div>
+</div>
+
+<!-- PROBLEM -->
+<section id="problem">
+  <div class="container fade-in">
+    <div class="section-tag">// THE PROBLEM</div>
+    <h2 class="section-title">Your Network Is Blind.<br>Attackers Aren't.</h2>
+    <p class="section-desc">Traditional security tools are too expensive, too complex, or too slow. Threats go undetected for hours — sometimes days.</p>
+    <div class="problem-grid">
+      <div class="problem-card">
+        <div class="problem-icon">🕳️</div>
+        <h3>Zero Visibility</h3>
+        <p>Most teams have no real-time view of who's connecting to their network or whether those IPs are known threat actors.</p>
+      </div>
+      <div class="problem-card">
+        <div class="problem-icon">💸</div>
+        <h3>SIEMs Are Expensive</h3>
+        <p>Enterprise SIEM tools cost thousands monthly and require dedicated security teams to configure and operate.</p>
+      </div>
+      <div class="problem-card">
+        <div class="problem-icon">⏳</div>
+        <h3>Manual Is Too Slow</h3>
+        <p>By the time someone checks the logs manually, the attacker has already moved laterally through your infrastructure.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features" style="background: rgba(12,16,32,0.4); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+  <div class="container fade-in">
+    <div class="section-tag">// CAPABILITIES</div>
+    <h2 class="section-title">Built for Speed.<br>Designed for Clarity.</h2>
+    <p class="section-desc">Every feature ships the moment you deploy — no configuration marathons, no agent sprawl.</p>
+    <div class="features-layout">
+      <div class="features-list" id="featureList">
+        <div class="feature-item active" onclick="activateFeature(this, 0)">
+          <div class="feature-num">01</div>
+          <div class="feature-content">
+            <h4>Live Packet Monitoring</h4>
+            <p>Captures all inbound traffic at the interface level — nothing slips through.</p>
+          </div>
+        </div>
+        <div class="feature-item" onclick="activateFeature(this, 1)">
+          <div class="feature-num">02</div>
+          <div class="feature-content">
+            <h4>AbuseIPDB + IPinfo Enrichment</h4>
+            <p>Every IP enriched with real-world threat intelligence and geolocation data instantly.</p>
+          </div>
+        </div>
+        <div class="feature-item" onclick="activateFeature(this, 2)">
+          <div class="feature-num">03</div>
+          <div class="feature-content">
+            <h4>AI-Assisted Threat Context</h4>
+            <p>Optional LLM layer adds human-readable explanation — what the threat is, why it matters.</p>
+          </div>
+        </div>
+        <div class="feature-item" onclick="activateFeature(this, 3)">
+          <div class="feature-num">04</div>
+          <div class="feature-content">
+            <h4>Risk Scoring Engine</h4>
+            <p>Multi-signal scoring across abuse confidence, ISP, ASN, and historical data.</p>
+          </div>
+        </div>
+        <div class="feature-item" onclick="activateFeature(this, 4)">
+          <div class="feature-num">05</div>
+          <div class="feature-content">
+            <h4>Instant Discord Alerts</h4>
+            <p>Rich embeds pushed directly to your ops channel — IP, country, score, recommendations.</p>
+          </div>
+        </div>
+        <div class="feature-item" onclick="activateFeature(this, 5)">
+          <div class="feature-num">06</div>
+          <div class="feature-content">
+            <h4>Fully On-Premises</h4>
+            <p>Zero data leaves your network. No cloud dependency. No vendor lock-in.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- TERMINAL -->
+      <div class="terminal-window">
+        <div class="terminal-bar">
+          <div class="terminal-dots">
+            <div class="terminal-dot red"></div>
+            <div class="terminal-dot yellow"></div>
+            <div class="terminal-dot green"></div>
+          </div>
+          <span class="terminal-title">threat-hunter · live</span>
+        </div>
+        <div class="terminal-body" id="terminalBody">
+          <span class="t-line t-muted"># ThreatHunter v2.1 — monitoring eth0</span>
+          <span class="t-line t-muted">──────────────────────────────────────</span>
+          <span class="t-line"> </span>
+          <span class="t-line t-green">[CAPTURE] </span><span class="t-white">New connection: 185.220.101.47:443</span>
+          <span class="t-line t-amber">[ENRICH]  </span><span class="t-white">AbuseIPDB lookup... RU / AS51396</span>
+          <span class="t-line t-amber">[SCORE]   </span><span class="t-white">Abuse confidence: 94% ⚠</span>
+          <span class="t-line t-red">[ALERT]   </span><span class="t-white">HIGH RISK — Discord notified</span>
+          <span class="t-line t-green">[AI]      </span><span class="t-white">Context: Known Tor exit node</span>
+          <span class="t-line"> </span>
+          <span class="t-line t-green">[CAPTURE] </span><span class="t-white">New connection: 45.33.32.156:80</span>
+          <span class="t-line t-amber">[ENRICH]  </span><span class="t-white">Lookup... US / Linode LLC</span>
+          <span class="t-line t-green">[SCORE]   </span><span class="t-white">Abuse confidence: 12% — OK</span>
+          <span class="t-line"> </span>
+          <span class="t-line t-muted">Monitoring... <span class="t-blink">█</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="container fade-in">
+    <div class="section-tag">// PROCESS</div>
+    <h2 class="section-title">From Packet to Alert<br>in Under a Second</h2>
+    <p class="section-desc">A four-stage pipeline that handles capture, enrichment, analysis, and notification autonomously.</p>
+    <div class="how-steps">
+      <div class="step-card">
+        <div class="step-num">01</div>
+        <div class="step-icon">📡</div>
+        <h3>Capture Traffic</h3>
+        <p>Passive packet capture on your network interface. No agents. No performance impact. No firewall changes needed.</p>
+        <div class="step-arrow">→</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">02</div>
+        <div class="step-icon">🌐</div>
+        <h3>Enrich with Intel</h3>
+        <p>Each IP is instantly queried against AbuseIPDB and IPinfo for geolocation, ISP, ASN, and historical abuse data.</p>
+        <div class="step-arrow">→</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">03</div>
+        <div class="step-icon">⚙️</div>
+        <h3>Score the Risk</h3>
+        <p>Multi-factor risk engine calculates a composite threat score using confidence levels, reputation data, and behavioral signals.</p>
+        <div class="step-arrow">→</div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">04</div>
+        <div class="step-icon">🔔</div>
+        <h3>Alert Instantly</h3>
+        <p>High-risk IPs trigger rich Discord embeds with full context, recommended actions, and one-click block commands.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DEMO -->
+<section id="demo" style="background: rgba(12,16,32,0.4); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+  <div class="container fade-in">
+    <div class="section-tag">// DETECTION EXAMPLE</div>
+    <h2 class="section-title">What a Real Alert<br>Looks Like</h2>
+    <div class="demo-section">
+      <div class="demo-layout">
+        <!-- ALERT CARD -->
+        <div>
+          <div class="alert-card">
+            <div class="alert-header">
+              <span class="alert-badge">🚨 ALERT</span>
+              <span class="alert-title">HIGH RISK IP DETECTED</span>
+            </div>
+            <div class="alert-fields">
+              <div class="alert-field">
+                <span class="field-label">IP ADDRESS</span>
+                <span class="field-value" style="font-family: 'Syne Mono', monospace; font-size: 13px;">185.220.101.47</span>
+              </div>
+              <div class="alert-field">
+                <span class="field-label">COUNTRY</span>
+                <span class="field-value">🇷🇺 Russia (RU)</span>
+              </div>
+              <div class="alert-field">
+                <span class="field-label">ISP / ASN</span>
+                <span class="field-value">AS51396 · Tor Network</span>
+              </div>
+              <div class="alert-field">
+                <span class="field-label">ABUSE SCORE</span>
+                <div>
+                  <span class="field-value danger">94% — CRITICAL</span>
+                  <div class="score-bar">
+                    <div class="score-track"><div class="score-fill"></div></div>
+                  </div>
+                </div>
+              </div>
+              <div class="alert-field">
+                <span class="field-label">THREAT TYPE</span>
+                <span class="field-value warn">Port Scanning · Brute Force</span>
+              </div>
+            </div>
+            <p style="font-size: 12px; color: var(--muted); margin-bottom: 14px;">Recommended Actions:</p>
+            <ul class="actions-list">
+              <li>Block IP at firewall level immediately</li>
+              <li>Review all recent connections from this IP</li>
+              <li>Check for lateral movement in logs</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- EXPLANATION -->
+        <div class="demo-text">
+          <h3>Full Context. Zero Noise.</h3>
+          <p>Every alert includes IP reputation, geolocation, ISP data, abuse type classification, and AI-generated context explaining exactly why this IP is dangerous and what you should do about it.</p>
+          <p>No false-positive fatigue. The scoring engine filters low-risk IPs automatically, so your team only sees threats that matter.</p>
+          <div class="tag-row">
+            <span class="tag">AbuseIPDB</span>
+            <span class="tag">IPinfo</span>
+            <span class="tag">AI Context</span>
+            <span class="tag">Discord Webhook</span>
+            <span class="tag">Auto-Score</span>
+            <span class="tag">On-Prem</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="container fade-in">
+    <div class="section-tag">// PRICING</div>
+    <h2 class="section-title">Simple, Transparent<br>Pricing</h2>
+    <p class="section-desc">One-time setup or ongoing coverage — you choose. No hidden fees, no per-user costs.</p>
+    <div class="pricing-grid">
+      <div class="pricing-card">
+        <div class="plan-name">Starter</div>
+        <div class="plan-price">₹999<span> /setup</span></div>
+        <p class="plan-desc">Get up and running fast with core threat detection deployed inside your network.</p>
+        <ul class="plan-features">
+          <li><span class="check">✓</span> Live packet monitoring</li>
+          <li><span class="check">✓</span> AbuseIPDB enrichment</li>
+          <li><span class="check">✓</span> Risk scoring</li>
+          <li><span class="check">✓</span> Discord alerts</li>
+          <li><span class="check">✓</span> On-prem deployment</li>
+        </ul>
+        <a href="mailto:hackersclub29+TH@gmail.com" class="plan-btn outline">Get Started</a>
+      </div>
+
+      <div class="pricing-card featured">
+        <div class="plan-name">Advanced</div>
+        <div class="plan-price">₹1999<span> /setup</span></div>
+        <p class="plan-desc">Full configuration with AI context, custom thresholds, and tuned alerting for your environment.</p>
+        <ul class="plan-features">
+          <li><span class="check">✓</span> Everything in Starter</li>
+          <li><span class="check">✓</span> IPinfo enrichment</li>
+          <li><span class="check">✓</span> AI-assisted threat context</li>
+          <li><span class="check">✓</span> Custom risk thresholds</li>
+          <li><span class="check">✓</span> Alert tuning & filtering</li>
+        </ul>
+        <a href="mailto:hackersclub29+TH@gmail.com" class="plan-btn solid">Deploy Advanced</a>
+      </div>
+
+      <div class="pricing-card">
+        <div class="plan-name">Managed</div>
+        <div class="plan-price">₹4999<span> /mo</span></div>
+        <p class="plan-desc">Ongoing expert monitoring, analysis, and incident support — your dedicated security layer.</p>
+        <ul class="plan-features">
+          <li><span class="check">✓</span> Everything in Advanced</li>
+          <li><span class="check">✓</span> Monthly threat reports</li>
+          <li><span class="check">✓</span> Incident analysis</li>
+          <li><span class="check">✓</span> Rule updates & tuning</li>
+          <li><span class="check">✓</span> Priority email support</li>
+        </ul>
+        <a href="mailto:hackersclub29+TH@gmail.com" class="plan-btn outline">Contact Us</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST / FAQ -->
+<section style="background: rgba(12,16,32,0.4); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+  <div class="container fade-in">
+    <div class="section-tag">// FAQ</div>
+    <h2 class="section-title">Common Questions</h2>
+    <div class="trust-grid">
+      <div class="trust-card">
+        <h4>Does this send my data to the cloud?</h4>
+        <p>No. Threat Hunter runs entirely within your network. Only AbuseIPDB/IPinfo API calls go out (just the IP string — no packet contents). Your traffic never leaves your premises.</p>
+      </div>
+      <div class="trust-card">
+        <h4>What infrastructure do I need?</h4>
+        <p>A Linux machine (or VM) with access to your network interface. Minimal compute — a Raspberry Pi can run it. Python + a few libraries. That's it.</p>
+      </div>
+      <div class="trust-card">
+        <h4>How is this different from a firewall?</h4>
+        <p>Firewalls block based on rules you define. Threat Hunter surfaces unknown threats using real-world threat intelligence, giving you context to make better blocking decisions.</p>
+      </div>
+      <div class="trust-card">
+        <h4>Can I customize the alert thresholds?</h4>
+        <p>Yes — in the Advanced and Managed plans. You can set minimum abuse score thresholds, whitelist trusted IPs, filter by country, ISP, or threat type.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-section">
+  <div class="cta-box fade-in">
+    <div class="status-badge" style="margin: 0 auto 28px;">
+      <span class="live-dot"></span>
+      READY TO DEPLOY
+    </div>
+    <h2>Your Network Deserves<br>Real-Time Intelligence</h2>
+    <p>Deploy Threat Hunter today. Know within seconds when a malicious IP touches your infrastructure.</p>
+    <a href="mailto:hackersclub29+TH@gmail.com" class="btn-primary" style="margin-bottom: 24px; display: inline-flex;">
+      Contact to Deploy — Starting ₹999
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+    <br>
+    <a href="mailto:hackersclub29+TH@gmail.com" class="contact-link">hackersclub29+TH@gmail.com</a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">THREAT HUNTER</div>
+  <div class="footer-copy">© 2025 Threat Hunter · Autonomous Network Intelligence · All rights reserved</div>
+</footer>
+
+<script>
+// FADE IN ON SCROLL
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+// FEATURE TAB INTERACTION
+function activateFeature(el, idx) {
+  document.querySelectorAll('.feature-item').forEach(f => f.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// TERMINAL TYPING ANIMATION
+const terminalLines = [
+  { text: '# ThreatHunter v2.1 — monitoring eth0', class: 't-muted' },
+  { text: '──────────────────────────────────────', class: 't-muted' },
+  { text: ' ', class: '' },
+  { text: '[CAPTURE]', class: 't-green', suffix: ' New connection: 185.220.101.47:443' },
+  { text: '[ENRICH] ', class: 't-amber', suffix: ' AbuseIPDB lookup... RU / AS51396' },
+  { text: '[SCORE]  ', class: 't-amber', suffix: ' Abuse confidence: 94% ⚠' },
+  { text: '[ALERT]  ', class: 't-red', suffix: ' HIGH RISK — Discord notified' },
+  { text: '[AI]     ', class: 't-green', suffix: ' Context: Known Tor exit node' },
+  { text: ' ', class: '' },
+  { text: '[CAPTURE]', class: 't-green', suffix: ' New connection: 45.33.32.156:80' },
+  { text: '[ENRICH] ', class: 't-amber', suffix: ' Lookup... US / Linode LLC' },
+  { text: '[SCORE]  ', class: 't-green', suffix: ' Abuse confidence: 12% — OK' },
+  { text: ' ', class: '' },
+];
+
+// Animate score fill on intersection
+const scoreEl = document.querySelector('.score-fill');
+if (scoreEl) {
+  const scoreObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        scoreEl.style.width = '94%';
+      }
+    });
+  });
+  scoreObserver.observe(scoreEl);
+}
+</script>
+</body>
+</html>
